@@ -1,0 +1,17 @@
+{
+  "name": "Document1 - Microsoft Word",
+  "short_name": "Word",
+  "description": "Pengolah kata, lembar kerja, dan slide yang bisa dipakai offline.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#a7c8e8",
+  "theme_color": "#1f4e8c",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
