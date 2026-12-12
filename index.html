@@ -1129,8 +1129,8 @@ fix2();setTimeout(fix2,400);setTimeout(fix2,1200);setTimeout(fix2,3000);
 // ===== EXCEL LENGKAP: ribbon, formula bar, sheet tabs =====
 (function(){try{
 // ENGINE START
-const NC=26,NR=100,cl=i=>String.fromCharCode(65+i),rf=(c,r)=>cl(c)+r;
-const pr=s=>{const m=/^\$?([A-Z])\$?(\d+)$/.exec(String(s).toUpperCase());return m?[m[1].charCodeAt(0)-65,+m[2]]:null};
+const NC=52,NR=100,cl=i=>(i>=26?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26),cn=t=>String(t).split('').reduce((a,h)=>a*26+h.charCodeAt(0)-64,0)-1,rf=(c,r)=>cl(c)+r;
+const pr=s=>{const m=/^\$?([A-Z]{1,2})\$?(\d+)$/.exec(String(s).toUpperCase());return m?[cn(m[1]),+m[2]]:null};
 const fl=a=>a.flat(Infinity),nums=a=>fl(a).filter(x=>typeof x==='number');
 const sm=a=>nums(a).reduce((x,y)=>x+y,0);
 const mt=(v,c)=>{if(typeof c==='string'){const m=/^(<=|>=|<>|<|>|=)?(.*)$/.exec(c),op=m[1]||'=',x=m[2],n=x!==''&&!isNaN(x)?+x:x.toLowerCase(),y=typeof v==='string'?v.toLowerCase():v;return op==='='?y===n:op==='<>'?y!==n:op==='<'?y<n:op==='>'?y>n:op==='<='?y<=n:y>=n}return v===c};
@@ -1146,13 +1146,13 @@ const FNs=Object.keys(FN);
 function val(k,d){const raw=S.cells[k];if(raw===undefined||raw==='')return'';const t=String(raw);if(t[0]!=='='){const u=t.trim();return u!==''&&!isNaN(u)?+u:t}return d>40?'#REF!':calc(t.slice(1),d)}
 function RG(a,b,d){const[c1,r1]=pr(a),[c2,r2]=pr(b),o=[];for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++){const w=[];for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++)w.push(val(rf(c,r),d+1));o.push(w)}return o}
 function calc(e,d){try{const P=e.split('"');
-for(let i=0;i<P.length;i+=2)P[i]=P[i].toUpperCase().replace(/(?<![\w.$])\$?([A-Z])\$?(\d+)(?::\$?([A-Z])\$?(\d+))?(?![\w(])/g,(m,a,b,c,r)=>c?'$R("'+a+b+'","'+c+r+'")':'$C("'+a+b+'")').replace(/<>/g,'!=').replace(/(?<![<>!=])=(?!=)/g,'==').replace(/&/g,'+""+').replace(/\^/g,'**').replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
+for(let i=0;i<P.length;i+=2)P[i]=P[i].toUpperCase().replace(/(?<![\w.$])\$?([A-Z]{1,2})\$?(\d+)(?::\$?([A-Z]{1,2})\$?(\d+))?(?![\w(])/g,(m,a,b,c,r)=>c?'$R("'+a+b+'","'+c+r+'")':'$C("'+a+b+'")').replace(/<>/g,'!=').replace(/(?<![<>!=])=(?!=)/g,'==').replace(/&/g,'+""+').replace(/\^/g,'**').replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
 const s=P.join('"'),bad=s.split('"').filter((_,i)=>i%2==0).join(' ').match(/[A-Z_$][A-Z0-9_$.]*/g)||[];
 if(bad.some(w=>!(w in FN)&&w!=='$R'&&w!=='$C'))return'#NAME?';
 const r=new Function('$R','$C',...FNs,'return '+s)((a,b)=>RG(a,b,d),x=>{const v=val(x,d+1);return v===''?0:v},...FNs.map(k=>FN[k]));
 if(typeof r==='number')return isNaN(r)?'#VALUE!':isFinite(r)?Math.round(r*1e9)/1e9:'#DIV/0!';
 if(r===true)return'TRUE';if(r===false)return'FALSE';return r==null?'':r}catch(x){return'#ERR!'}}
-function offF(f,dc,dr){return String(f).replace(/(?<![\w.$])(\$?)([A-Z])(\$?)(\d+)(?![\w(])/g,(m,a,b,c,r)=>{let C=b.charCodeAt(0)-65,R=+r;if(!a)C+=dc;if(!c)R+=dr;return C<0||R<1?'#REF!':a+cl(C)+c+R})}
+function offF(f,dc,dr){return String(f).replace(/(?<![\w.$])(\$?)([A-Z]{1,2})(\$?)(\d+)(?![\w(])/g,(m,a,b,c,r)=>{let C=cn(b),R=+r;if(!a)C+=dc;if(!c)R+=dr;return C<0||R<1?'#REF!':a+cl(C)+c+R})}
 function fmtV(v,f){if(typeof v!=='number')return v;const nf=f.nf||'g',dc=f.dc,L='id-ID',o=x=>({minimumFractionDigits:dc!=null?dc:x,maximumFractionDigits:dc!=null?dc:x});
 if(nf==='n')return v.toLocaleString(L,o(2));if(nf==='c'||nf==='a')return'Rp '+v.toLocaleString(L,o(0));if(nf==='p')return(v*100).toLocaleString(L,o(0))+'%';if(nf==='k')return v.toExponential(2);
 if(nf==='d'){const d=new Date(Math.round((v-25569)*864e5));return isNaN(d)?v:d.toLocaleDateString('id-ID')}
@@ -1293,7 +1293,7 @@ function fill(w){if(prot())return;const g=rng();if(w==='d')for(let c=g.c1;c<=g.c
 else for(let r=g.r1;r<=g.r2;r++){const s=rf(g.c1,r),v=S.cells[s];for(let c=g.c1+1;c<=g.c2;c++){const k=rf(c,r);if(v===undefined)delete S.cells[k];else S.cells[k]=String(v)[0]==='='?offF(v,c-g.c1,0):v;if(S.fmt[s])S.fmt[k]=Object.assign({},S.fmt[s])}}chg()}
 function shift(kind,idx,n){if(prot())return;const s=SH(),adj=(c,r)=>{if(kind==='r'){if(r>=idx)r+=n}else if(c>=idx)c+=n;return[c,r]};
 const mv=o=>{const o2={};for(const k in o){const[c,r]=pr(k);if(n<0&&((kind==='r'&&r===idx)||(kind==='c'&&c===idx)))continue;const[c2,r2]=adj(c,r);if(c2<0||c2>=NC||r2<1||r2>NR)continue;o2[rf(c2,r2)]=o[k]}return o2};
-const fx=f=>String(f).replace(/(\$?)([A-Z])(\$?)(\d+)/g,(m,d1,A,d2,B)=>{const[c,r]=adj(A.charCodeAt(0)-65,+B);return d1+cl(Math.max(0,c))+d2+Math.max(1,r)});
+const fx=f=>String(f).replace(/(?<![\w.$])(\$?)([A-Z]{1,2})(\$?)(\d+)(?![\w(])/g,(m,d1,A,d2,B)=>{const[c,r]=adj(cn(A),+B);return d1+cl(Math.max(0,c))+d2+Math.max(1,r)});
 S.cells=mv(S.cells);for(const k in S.cells)if(String(S.cells[k])[0]==='=')S.cells[k]=fx(S.cells[k]);S.fmt=mv(S.fmt);s.nt=mv(s.nt);s.mg=[];s.cf=[];chg()}
 function sortBy(dir){const g=rng(),u=used();let c1=g.c1,c2=g.c2,r1=g.r1,r2=g.r2;if(c1===c2&&r1===r2){r1=1;r2=u.mr}if(c1===c2){c1=0;c2=u.mc}
 const col=a[0]>=c1&&a[0]<=c2?a[0]:c1,hdr=r1<r2&&[...Array(c2-c1+1)].every((_,i)=>{const v=val(rf(c1+i,r1),0);return typeof v!=='number'})&&[...Array(c2-c1+1)].some((_,i)=>typeof val(rf(c1+i,r1+1),0)==='number');if(hdr)r1++;
@@ -1389,7 +1389,7 @@ Q('.tab[data-t="s"]').addEventListener('click',()=>setTimeout(()=>{render();xw.f
 // ===== PENGECEK VERSI OTOMATIS =====
 // Naikkan APP_VERSI di sini DAN isi "versi" di version.json dengan nomor yang sama setiap kali memperbarui.
 (function(){
-var APP_VERSI='4';
+var APP_VERSI='5';
 // Alamat GitHub Pages. Diisi hanya untuk APK (APK tidak punya alamat web sendiri).
 // Contoh: 'https://namakamu.github.io/word/'
 var URL_GITHUB='';

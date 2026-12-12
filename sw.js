@@ -1,6 +1,6 @@
 // Service worker: aplikasi tetap bisa dibuka offline.
 // Naikkan nomor VERSI setiap kali index.html diperbarui.
-const VERSI = 'v4';
+const VERSI = 'v5';
 const CACHE = 'word-' + VERSI;
 const CACHE_LUAR = 'word-luar'; // font Google dll.
 const INTI = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
