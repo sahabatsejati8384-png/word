@@ -1,6 +1,6 @@
 // Service worker: aplikasi tetap bisa dibuka offline.
 // Naikkan nomor VERSI setiap kali index.html diperbarui.
-const VERSI = 'v3';
+const VERSI = 'v4';
 const CACHE = 'word-' + VERSI;
 const CACHE_LUAR = 'word-luar'; // font Google dll.
 const INTI = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
@@ -21,6 +21,9 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
+
+  // version.json: selalu dari jaringan (jangan di-cache)
+  if (u.origin === location.origin && u.pathname.endsWith('/version.json')) return;
 
   // Halaman: coba jaringan dulu (agar update cepat), jika offline pakai cache
   if (r.mode === 'navigate') {
